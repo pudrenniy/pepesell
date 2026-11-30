@@ -72,6 +72,14 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
 
     <section id="profile" class="view">
       <div class="section-head"><h2>Профиль</h2></div>
+      <div class="panel" id="authPanel">
+  <h3>Аккаунт Pepesell</h3>
+  <input id="authEmail" type="email" placeholder="Твой email">
+  <input id="authPassword" type="password" placeholder="Пароль">
+  <button class="primary" onclick="registerUser()">Зарегистрироваться</button>
+  <button onclick="loginUser()">Войти</button>
+  <p id="authMessage" class="subtle"></p>
+      </div>
       <div class="panel"><div style="display:flex;align-items:center;gap:12px"><div class="avatar">P</div><div><strong id="userName">Гость pepesell</strong><div class="subtle">Покупатель · демо-режим</div></div></div></div>
       <div class="panel"><div class="subtle">Тестовый баланс</div><div style="font-size:27px;font-weight:900;margin:5px 0">0 ₽</div><div class="subtle">Пополнение появится после подключения платёжной системы.</div></div>
       <div class="panel"><strong>Стать продавцом</strong><p class="subtle">В будущей версии здесь можно будет создать магазин, добавить товары и отслеживать заказы.</p><button class="primary" onclick="toast('Кабинет продавца появится в следующем этапе')">Открыть кабинет продавца</button></div>
@@ -138,4 +146,35 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 
 console.log("pepesell Firebase connected!");
+  async function registerUser() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  try {
+    const result = await auth.createUserWithEmailAndPassword(email, password);
+
+    await db.collection("users").doc(result.user.uid).set({
+      email: email,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    message.textContent = "Регистрация успешна!";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
+async function loginUser() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+    message.textContent = "Вы успешно вошли!";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
 </script></body></html>
