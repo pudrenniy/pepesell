@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100b1d">
+<title>pepesell — цифровой маркетплейс</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0e0a18;--panel:#191329;--panel2:#211936;--line:#34264d;--purple:#8b35f5;--pink:#d44cff;--text:#f7f2ff;--muted:#a99bbd;--green:#4fe0ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#3b1761 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}
+button,input{font:inherit}button{cursor:pointer;color:inherit;border:0}
+.wrap{max-width:760px;margin:auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-size:25px;font-weight:900;letter-spacing:-1px}.brand span{color:#ba69ff}
+.avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#8b35f5,#d44cff);display:grid;place-items:center;font-weight:800}
+.search{display:flex;align-items:center;gap:10px;background:#1b1429;border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:16px}
+.search input{width:100%;background:transparent;border:0;outline:0;color:white;padding:14px 0}
+.hero{position:relative;overflow:hidden;border:1px solid #58308a;border-radius:23px;padding:22px;background:linear-gradient(115deg,#281044,#5c1da0 65%,#24133f);margin-bottom:18px}
+.hero:after{content:"✦";position:absolute;right:22px;top:12px;font-size:92px;color:#e7c7ff33}
+.hero h1{font-size:28px;line-height:1.05;margin:0 0 10px;max-width:280px}.hero p{color:#e1c9f7;margin:0 0 17px}
+.primary{background:linear-gradient(100deg,#8c35f5,#bd42f4);padding:12px 17px;border-radius:13px;font-weight:750;box-shadow:0 7px 22px #8b35f544}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}.section-head h2{font-size:19px;margin:0}.subtle{color:var(--muted);font-size:12px}
+.categories{display:flex;gap:9px;overflow:auto;padding-bottom:5px;scrollbar-width:none}.cat{white-space:nowrap;background:#1a1428;border:1px solid var(--line);border-radius:13px;padding:10px 13px;color:#d8c9e9}.cat.active{background:#6f28bd;border-color:#a65aff;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.product{background:linear-gradient(160deg,#211832,#171122);border:1px solid var(--line);border-radius:18px;padding:13px;min-width:0}
+.product-art{height:94px;border-radius:14px;background:radial-gradient(circle,#6431a2,#241437 72%);display:grid;place-items:center;font-size:48px;margin-bottom:11px}
+.product h3{font-size:14px;margin:0 0 5px;line-height:1.25}.product .desc{font-size:11px;color:var(--muted);min-height:30px}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px}.price{font-weight:850;color:#d58aff;font-size:16px}
+.add{width:36px;height:36px;border-radius:12px;background:#762bd0;font-size:20px}
+.notice{border:1px dashed #624184;color:#cbb6df;border-radius:15px;padding:13px;font-size:12px;line-height:1.45;margin-top:18px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#130e20ee;backdrop-filter:blur(16px);border-top:1px solid #34264d;padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;z-index:5}
+.nav button{background:transparent;color:#a99bbd;font-size:11px;display:grid;gap:3px;justify-items:center;min-width:58px}.nav b{font-size:20px}.nav button.active{color:#d69aff}
+.view{display:none}.view.active{display:block}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0}
+.cart-row small{display:block;color:var(--muted)}.qty{display:flex;align-items:center;gap:9px}.qty button{background:#382052;border-radius:8px;width:27px;height:27px}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--panel);border-radius:17px}
+.field{width:100%;background:#1b1429;color:white;border:1px solid var(--line);padding:13px;border-radius:12px;margin:7px 0 13px;outline:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#f7f2ff;color:#21152e;padding:10px 16px;border-radius:30px;font-weight:700;display:none;z-index:10;white-space:nowrap}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero h1{font-size:36px}.wrap{padding:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">pepe<span>sell</span></div><div class="avatar" id="avatar">P</div></header>
+  <div class="search">⌕ <input id="search" placeholder="Поиск товаров и услуг..." autocomplete="off"></div>
+
+  <main>
+    <section id="home" class="view active">
+      <div class="hero"><h1>Твой маркетплейс цифровых товаров</h1><p>Находи нужное. Покупай удобно.</p><button class="primary" onclick="showView('catalog')">Открыть каталог →</button></div>
+      <div class="section-head"><h2>Категории</h2><span class="subtle">Выбери направление</span></div>
+      <div class="categories" id="homeCats"></div>
+      <div class="section-head"><h2>Популярное</h2><span class="subtle">Демо-каталог</span></div>
+      <div class="grid" id="homeProducts"></div>
+      <div class="notice">Это демонстрационная версия pepesell. Товары, цены и баланс тестовые; реальные платежи пока не подключены.</div>
+    </section>
+
+    <section id="catalog" class="view">
+      <div class="section-head"><h2>Каталог</h2><span class="subtle" id="count"></span></div>
+      <div class="categories" id="catalogCats"></div>
+      <div class="grid" id="catalogProducts" style="margin-top:13px"></div>
+    </section>
+
+    <section id="cart" class="view">
+      <div class="section-head"><h2>Корзина</h2><span class="subtle" id="cartCount"></span></div>
+      <div id="cartItems"></div><div class="panel" id="cartSummary" hidden>
+        <div style="display:flex;justify-content:space-between;margin-bottom:13px"><span class="subtle">Итого</span><strong id="total"></strong></div>
+        <button class="primary" style="width:100%" onclick="checkout()">Перейти к оформлению</button>
+      </div>
+    </section>
+
+    <section id="profile" class="view">
+      <div class="section-head"><h2>Профиль</h2></div>
+      <div class="panel"><div style="display:flex;align-items:center;gap:12px"><div class="avatar">P</div><div><strong id="userName">Гость pepesell</strong><div class="subtle">Покупатель · демо-режим</div></div></div></div>
+      <div class="panel"><div class="subtle">Тестовый баланс</div><div style="font-size:27px;font-weight:900;margin:5px 0">0 ₽</div><div class="subtle">Пополнение появится после подключения платёжной системы.</div></div>
+      <div class="panel"><strong>Стать продавцом</strong><p class="subtle">В будущей версии здесь можно будет создать магазин, добавить товары и отслеживать заказы.</p><button class="primary" onclick="toast('Кабинет продавца появится в следующем этапе')">Открыть кабинет продавца</button></div>
+      <div class="panel"><strong>Мои заказы</strong><p class="subtle" id="ordersText">Пока заказов нет.</p></div>
+    </section>
+  </main>
+</div>
+<nav class="nav">
+  <button class="active" data-view="home" onclick="showView('home')"><b>⌂</b>Главная</button>
+  <button data-view="catalog" onclick="showView('catalog')"><b>▦</b>Каталог</button>
+  <button data-view="cart" onclick="showView('cart')"><b>🛒</b>Корзина <span id="navCart"></span></button>
+  <button data-view="profile" onclick="showView('profile')"><b>♙</b>Профиль</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const products=[
+{id:1,name:"Steam Gift Card",desc:"Пополнение кошелька Steam",price:499,cat:"Игры",emoji:"🎮"},
+{id:2,name:"Spotify Premium",desc:"Цифровая подписка",price:199,cat:"Подписки",emoji:"🎧"},
+{id:3,name:"Netflix Premium",desc:"Подписка на 1 месяц",price:299,cat:"Подписки",emoji:"🎬"},
+{id:4,name:"Telegram Boost",desc:"Услуги для Telegram",price:129,cat:"Telegram",emoji:"🚀"},
+{id:5,name:"Игровая валюта",desc:"Цифровые игровые товары",price:249,cat:"Игры",emoji:"💎"},
+{id:6,name:"PlayStation Plus",desc:"Подписка на 1 месяц",price:799,cat:"Подписки",emoji:"👑"}
+];
+const cats=["Все","Игры","Подписки","Telegram","Услуги"];
+let activeCat="Все",cart={},orders=0,query="";
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#100b1d");tg.setBackgroundColor("#100b1d")}catch(e){}}
+const uname=tg?.initDataUnsafe?.user?.first_name;
+if(uname){document.getElementById("userName").textContent=uname;document.getElementById("avatar").textContent=uname[0].toUpperCase()}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2100)}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===v));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));if(v==="cart")renderCart();if(v==="catalog")renderCatalog();window.scrollTo(0,0)}
+function catButtons(target){document.getElementById(target).innerHTML=cats.map(c=>`<button class="cat ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("")}
+function setCat(c){activeCat=c;catButtons("homeCats");catButtons("catalogCats");renderHome();renderCatalog()}
+function filtered(){return products.filter(p=>(activeCat==="Все"||p.cat===activeCat)&&(`${p.name} ${p.desc} ${p.cat}`.toLowerCase().includes(query.toLowerCase())))}
+function card(p){return `<article class="product"><div class="product-art">${p.emoji}</div><h3>${p.name}</h3><div class="desc">${p.desc}</div><div class="product-bottom"><span class="price">от ${p.price} ₽</span><button class="add" aria-label="Добавить ${p.name}" onclick="add(${p.id})">+</button></div></article>`}
+function renderHome(){document.getElementById("homeProducts").innerHTML=filtered().slice(0,4).map(card).join("")||'<div class="empty">Ничего не найдено</div>'}
+function renderCatalog(){const list=filtered();document.getElementById("catalogProducts").innerHTML=list.map(card).join("")||'<div class="empty">Ничего не найдено</div>';document.getElementById("count").textContent=list.length+" товаров"}
+function add(id){cart[id]=(cart[id]||0)+1;updateCartBadge();toast("Добавлено в корзину")}
+function updateCartBadge(){const n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("navCart").textContent=n?`(${n})`:""}
+function renderCart(){const entries=Object.entries(cart);const box=document.getElementById("cartItems");document.getElementById("cartCount").textContent=entries.reduce((a,[,q])=>a+q,0)+" шт.";if(!entries.length){box.innerHTML='<div class="empty">🛒<br><br>Корзина пока пуста</div>';document.getElementById("cartSummary").hidden=true;return}let sum=0;box.innerHTML=entries.map(([id,q])=>{const p=products.find(x=>x.id==id);sum+=p.price*q;return `<div class="cart-row"><div><strong>${p.name}</strong><small>${p.price} ₽ за шт.</small></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button>${q}<button onclick="changeQty(${id},1)">+</button></div></div>`}).join("");document.getElementById("total").textContent=sum+" ₽";document.getElementById("cartSummary").hidden=false}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];updateCartBadge();renderCart()}
+function checkout(){toast("Демо: реальные платежи ещё не подключены")}
+document.getElementById("search").addEventListener("input",e=>{query=e.target.value;renderHome();renderCatalog();if(query)showView("catalog")});
+catButtons("homeCats");catButtons("catalogCats");renderHome();renderCatalog();updateCartBadge();
+</script>
+</body></html>
