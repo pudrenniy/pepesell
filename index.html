@@ -117,4 +117,25 @@ function checkout(){toast("Демо: реальные платежи ещё не
 document.getElementById("search").addEventListener("input",e=>{query=e.target.value;renderHome();renderCatalog();if(query)showView("catalog")});
 catButtons("homeCats");catButtons("catalogCats");renderHome();renderCatalog();updateCartBadge();
 </script>
-</body></html>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDv1HxJO3LC8-C8Zq©KgCJeiXSoGHeeN4I",
+  authDomain: "pepesell-ca035.firebaseapp.com",
+  projectId: "pepesell-ca035",
+  storageBucket: "pepesell-ca035.firebasestorage.app",
+  messagingSenderId: "1:271975394508:web:a865e26a323ea59b962669",
+  appId: "G-DER3K9PM56"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+console.log("pepesell Firebase connected!");
+</script></body></html>
